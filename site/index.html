@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAWD CLEAN ROOM — Cleanliness is a receipt, not a reputation</title>
+<meta name="description" content="A clean-room reimplementation protocol where the guarantee is a re-verifiable certificate, not someone's word. Run 001: sol_keccak256.">
+<style>
+  :root{
+    --bg:#07070d;
+    --bg2:#0a0a14;
+    --panel:#0c0c18;
+    --panel2:#0e0e1c;
+    --border:#23233a;
+    --border-soft:#1a1a2c;
+    --text:#e8e8f0;
+    --muted:#9a9ab0;
+    --faint:#6a6a86;
+    --purple:#9945FF;
+    --green:#14F195;
+    --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(153,69,255,.14), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(20,241,149,.06), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ---------- header ---------- */
+  header{padding:84px 0 30px;text-align:left}
+  .mark{font-size:44px;line-height:1;filter:drop-shadow(0 0 18px rgba(153,69,255,.45))}
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--green);margin:26px 0 14px;
+  }
+  h1{
+    font-size:clamp(38px,6.5vw,64px);font-weight:800;letter-spacing:-.02em;line-height:1.05;
+  }
+  h1 .grad{
+    background:linear-gradient(92deg,var(--purple) 10%,var(--green) 90%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+  .tagline{
+    margin-top:18px;font-size:clamp(17px,2.4vw,21px);color:var(--text);font-weight:500;
+  }
+  .tagline em{font-style:normal;color:var(--green)}
+  .gradline{
+    height:2px;margin:44px 0 0;border-radius:2px;
+    background:linear-gradient(90deg,var(--purple),var(--green),transparent);
+  }
+
+  /* ---------- generic sections ---------- */
+  section{padding:56px 0 8px}
+  .label{
+    font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:18px;display:flex;align-items:center;gap:12px;
+  }
+  .label::after{content:"";flex:1;height:1px;background:var(--border-soft)}
+  h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;letter-spacing:-.01em;margin-bottom:14px}
+  p.lede{color:var(--muted);font-size:17px;max-width:720px}
+  p.lede strong{color:var(--text);font-weight:600}
+
+  /* ---------- contrast strip ---------- */
+  .contrast{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+  .vs{
+    border:1px solid var(--border-soft);border-radius:10px;padding:24px 26px;background:var(--panel);
+  }
+  .vs .who{
+    font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);
+  }
+  .vs p{margin-top:10px;font-size:16px;color:var(--muted)}
+  .vs p strong{color:var(--text)}
+  .vs.ours{border-color:var(--border);background:linear-gradient(160deg,rgba(153,69,255,.10),rgba(20,241,149,.05) 70%),var(--panel2)}
+  .vs.ours .who{color:var(--green)}
+
+  /* ---------- five walls ---------- */
+  .walls{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:8px}
+  .wall{
+    grid-column:span 2;border:1px solid var(--border-soft);border-radius:10px;
+    background:var(--panel);padding:26px 24px 22px;position:relative;overflow:hidden;
+  }
+  .wall::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:2px;
+    background:linear-gradient(90deg,var(--purple),transparent);
+  }
+  .wall:nth-child(4){grid-column:2/span 2}
+  .wall:nth-child(5){grid-column:4/span 2}
+  .wall .num{
+    font-family:var(--mono);font-size:12px;color:var(--purple);letter-spacing:.2em;
+  }
+  .wall h3{font-size:17px;font-weight:700;margin:10px 0 8px}
+  .wall p{font-size:14.5px;color:var(--muted)}
+
+  /* ---------- certificate card ---------- */
+  .cert{
+    border:1px solid var(--border);border-radius:12px;background:#08080f;
+    overflow:hidden;margin-top:6px;
+    box-shadow:0 0 0 1px rgba(153,69,255,.08),0 24px 60px rgba(0,0,0,.5);
+  }
+  .cert-head{
+    display:flex;align-items:center;gap:10px;padding:14px 20px;
+    border-bottom:1px solid var(--border-soft);background:var(--panel);
+    font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  }
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .dot.p{background:var(--purple)} .dot.g{background:var(--green)} .dot.d{background:#33334d}
+  .cert-head .seal{margin-left:auto;color:var(--green);letter-spacing:.18em}
+  .cert-body{padding:26px 28px 8px;font-family:var(--mono)}
+  .row{padding:13px 0;border-bottom:1px dashed var(--border-soft)}
+  .row:last-child{border-bottom:none}
+  .k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+  .v{font-size:14.5px;color:var(--text)}
+  .v .ok{color:var(--green);font-weight:700}
+  .hashrow{display:flex;align-items:flex-start;gap:10px}
+  .hash{
+    font-size:12.5px;color:#c9c9e2;word-break:break-all;line-height:1.55;flex:1;
+  }
+  .copy{
+    flex:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:6px;
+    padding:5px 10px;cursor:pointer;transition:all .15s ease;
+  }
+  .copy:hover{color:var(--green);border-color:var(--green)}
+  .copy.done{color:#07070d;background:var(--green);border-color:var(--green)}
+  .cert-foot{
+    padding:16px 28px 22px;font-family:var(--mono);font-size:12px;color:var(--faint);
+    border-top:1px solid var(--border-soft);
+  }
+
+  /* ---------- why it matters ---------- */
+  .why{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .why .item{border:1px solid var(--border-soft);border-radius:10px;background:var(--panel);padding:24px}
+  .why h3{font-size:16px;margin-bottom:8px}
+  .why p{font-size:14.5px;color:var(--muted)}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:72px;border-top:1px solid var(--border-soft);padding:34px 0 48px}
+  footer .line{font-size:15px;color:var(--muted);max-width:760px}
+  footer .line strong{color:var(--text)}
+  .mint{margin-top:20px;font-family:var(--mono);font-size:12px;color:var(--faint);word-break:break-all}
+  .mint b{color:var(--muted);font-weight:600;letter-spacing:.14em}
+  .foot-links{margin-top:16px;font-family:var(--mono);font-size:12px}
+  .foot-links a{color:var(--faint);text-decoration:none;margin-right:22px}
+  .foot-links a:hover{color:var(--green)}
+
+  @media (max-width:820px){
+    header{padding:56px 0 20px}
+    .contrast{grid-template-columns:1fr}
+    .walls{grid-template-columns:1fr}
+    .wall,.wall:nth-child(4),.wall:nth-child(5){grid-column:auto}
+    .why{grid-template-columns:1fr}
+    .cert-body{padding:20px 18px 4px}
+    .cert-foot{padding:14px 18px 18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="mark">🦞</div>
+    <div class="eyebrow">Sealed Lab · Verification Protocol</div>
+    <h1>CLAWD <span class="grad">CLEAN ROOM</span></h1>
+    <p class="tagline">Cleanliness is a <em>receipt</em>, not a reputation.</p>
+    <div class="gradline"></div>
+  </header>
+
+  <!-- ================= THE IDEA ================= -->
+  <section>
+    <div class="label">The Idea</div>
+    <p class="lede">
+      A clean-room reimplementation protocol where the guarantee is a
+      <strong>re-verifiable certificate</strong>, not someone's word. Two agents implement the same
+      target from a spec sheet alone — never seeing the reference code, never seeing each other —
+      and the run only counts when independent checks say the results agree.
+    </p>
+
+    <div class="contrast">
+      <div class="vs">
+        <div class="who">Toly's Clean Room</div>
+        <p>One implementer. <strong>His word</strong> that nothing was copied. The guarantee is personal, and nothing about the process is independently checkable.</p>
+      </div>
+      <div class="vs ours">
+        <div class="who">Clawd Clean Room</div>
+        <p>Two sealed sessions, mutually blind. <strong>A certificate anyone can re-check</strong> — hashes, vector counts, kernel verdicts, all on the record.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= THE FIVE WALLS ================= -->
+  <section>
+    <div class="label">Protocol</div>
+    <h2>The Five Walls</h2>
+    <div class="walls">
+      <div class="wall">
+        <div class="num">WALL 01</div>
+        <h3>Spec-Only Intake</h3>
+        <p>The implementer receives a Spec Sheet and nothing else — behavior, byte layout, test vectors, error semantics. Never the reference source. The sheet is hashed, and the hash goes in the certificate.</p>
+      </div>
+      <div class="wall">
+        <div class="num">WALL 02</div>
+        <h3>Sealed Sessions</h3>
+        <p>Each implementer works in a fresh session with the reference repos absent. Every file opened is logged, and the access log is hashed into the certificate — “never saw the source” becomes an auditable claim, not an assertion.</p>
+      </div>
+      <div class="wall">
+        <div class="num">WALL 03</div>
+        <h3>Dual Implementation</h3>
+        <p>Two independent sealed sessions build from the same Spec Sheet. Where they disagree, that is a spec ambiguity — resolved against the reference <em>behavior</em>, never by reading reference code.</p>
+      </div>
+      <div class="wall">
+        <div class="num">WALL 04</div>
+        <h3>Differential + Kernel Verification</h3>
+        <p>Both implementations run against an independent oracle over generated and adversarial vectors. Where the code is Lean, the key theorems are re-checked by an independent kernel, with a strict axiom audit.</p>
+      </div>
+      <div class="wall">
+        <div class="num">WALL 05</div>
+        <h3>Certificate in the Ledger</h3>
+        <p>The run emits a Clean Room Certificate — spec hash, implementation hashes, vector counts, kernel verdicts — recorded in the LeanChain Ledger. Evidence is labelled evidence; only kernel-checked entries are labelled proof.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RUN 001 ================= -->
+  <section>
+    <div class="label">First Run</div>
+    <h2>Run 001 — sol_keccak256</h2>
+    <p class="lede" style="margin-bottom:26px">
+      The first target through the room: the Solana <strong>sol_keccak256</strong> syscall model.
+      Behavior is public, vectors exist, deployed semantics are Agave's — a small, fully checkable
+      surface to prove the protocol end to end.
+    </p>
+
+    <div class="cert">
+      <div class="cert-head">
+        <span class="dot p"></span><span class="dot d"></span><span class="dot g"></span>
+        <span>Clean Room Certificate · Run keccak256-001</span>
+        <span class="seal">▣ Sealed</span>
+      </div>
+      <div class="cert-body">
+
+        <div class="row">
+          <div class="k">Target</div>
+          <div class="v">sol_keccak256 (Keccak-256, Agave semantics)</div>
+        </div>
+
+        <div class="row">
+          <div class="k">Spec Sheet · sha256</div>
+          <div class="hashrow">
+            <span class="hash">2ce03b2d45d44a14dc7a64855e4ba47e791fa6746b31ad317c4c0b51b3ec7ca4</span>
+            <button class="copy" data-copy="2ce03b2d45d44a14dc7a64855e4ba47e791fa6746b31ad317c4c0b51b3ec7ca4">Copy</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="k">Implementation A · sha256</div>
+          <div class="hashrow">
+            <span class="hash">aabbeedea16649d8975e488b3bef6d196e436645f0ae226c9b24e034b9f9172e</span>
+            <button class="copy" data-copy="aabbeedea16649d8975e488b3bef6d196e436645f0ae226c9b24e034b9f9172e">Copy</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="k">Implementation B · sha256</div>
+          <div class="hashrow">
+            <span class="hash">abe46f9346302d12d996f3cee2e4ebfc846b33a53dee77427c06a4b387b86fa9</span>
+            <button class="copy" data-copy="abe46f9346302d12d996f3cee2e4ebfc846b33a53dee77427c06a4b387b86fa9">Copy</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="k">Provenance</div>
+          <div class="v">Both written from the Spec Sheet alone, in sealed sessions — neither saw any existing Keccak code, and neither saw the other.</div>
+        </div>
+
+        <div class="row">
+          <div class="k">Differential vs Independent Oracle</div>
+          <div class="v"><span class="ok">354/354 cases match</span> — every input length 0–300, 50 random inputs up to 4 KB, and all known-answer vectors.</div>
+        </div>
+
+        <div class="row">
+          <div class="k">Kernel Tier</div>
+          <div class="v">kat_empty and kat_abc proved by kernel <span style="color:#c9c9e2">decide</span> for <span class="ok">both</span> implementations. Axioms exactly [propext, Quot.sound]. Independent leanchecker re-check: <span class="ok">PASS</span>.</div>
+        </div>
+
+        <div class="row">
+          <div class="k">Toolchain</div>
+          <div class="v">Lean 4.36.0</div>
+        </div>
+
+      </div>
+      <div class="cert-foot">Re-verify it yourself: hash the spec, rebuild both implementations, re-run the vectors. The certificate is the claim — the numbers above are the receipt.</div>
+    </div>
+  </section>
+
+  <!-- ================= WHY IT MATTERS ================= -->
+  <section>
+    <div class="label">Why It Matters</div>
+    <h2>What a certificate buys you</h2>
+    <div class="why">
+      <div class="item">
+        <h3>Bounty-grade claims</h3>
+        <p>A clean-room reproduction of a suspected bug is evidence the finding is real behavior — not an artifact of reading the source wrong.</p>
+      </div>
+      <div class="item">
+        <h3>Upstream contributions</h3>
+        <p>A PR that arrives with a certificate — spec, dual implementation, differential counts, kernel verdicts — answers “why should I trust this code?” before it is asked.</p>
+      </div>
+      <div class="item">
+        <h3>Certified models</h3>
+        <p>Every syscall and program model in the Lean SVM stack can carry a certificate tying it to the deployed artifact's behavior.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <p class="line">A <strong>LeanChain / CLAWD Sovereign</strong> component — evidence is labelled evidence, proof is labelled proof.</p>
+    <div class="foot-links">
+      <a href="https://github.com/Solizardking/clawd-clean-room/blob/main/DESIGN.md">Design notes</a><a href="https://github.com/Solizardking/clawd-clean-room/blob/main/runs/keccak256-001/SPEC.md">Run 001 spec sheet</a><a href="https://github.com/themusebook/clawd-chain">LeanChain</a>
+    </div>
+    <div class="mint"><b>$CLAWD</b>&nbsp; 8cHzQHUS2s2h8TzCmfqPKYiM4dSt4roa3n7MyRLApump</div>
+  </footer>
+
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = btn.getAttribute('data-copy');
+      function done(){
+        btn.textContent = 'Copied';
+        btn.classList.add('done');
+        setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch(e) {}
+        document.body.removeChild(ta); done();
+      }
+    });
+  });
+</script>
+</body>
+</html>
