@@ -1,65 +1,34 @@
-# 🦞 Clawd Clean Room
+# 🦞 Crust Clean Room
 
 **Cleanliness is a receipt, not a reputation.**
 
-A clean-room reimplementation protocol whose guarantee is a re-verifiable
-certificate. Front end: https://cleanroom.clawdcompute.us
+The Crust ecosystem's research lab for independent, spec-driven implementations and reproducible evidence. Formerly Clawd Clean Room; the original Lean research, commits, run IDs and certificates remain intact.
 
-## The pattern, and the step further
+Inspired by @toly's clean-room work in the Solana Lean ecosystem. This is an independent Crust initiative, not an affiliation, endorsement or audit by Toly or Solana.
 
-Upstream in Solana's Lean ecosystem, "clean-room" currently means: a
-maintainer receives an external contribution, closes it, and rewrites the
-behavior himself — the guarantee is his word. The Clawd Clean Room keeps the
-discipline and removes the trust:
+- [Start contributing](CONTRIBUTING.md)
+- [Read the protocol](DESIGN.md)
+- [Crust](https://github.com/Solizardking/Crust) · [Studio](https://studio.crust.trade) · [Bounties](https://bounty.crust.trade)
+- Historical frontend: https://cleanroom.clawdcompute.us (site update requires deployment).
 
-1. **Spec-only intake** — implementers receive a hashed Spec Sheet
-   (behavior, constants, test vectors). Never the reference source.
-2. **Sealed sessions** — implementation happens in isolated workspaces;
-   what each session touched is part of the record.
-3. **Dual implementation** — two sealed sessions implement from the same
-   spec, mutually blind. Disagreement localizes spec ambiguity.
-4. **Differential + kernel verification** — both implementations are run
-   against an independent oracle over boundary and randomized corpora, and
-   correctness claims that can be kernel-checked are — by two passes
-   (kernel `decide` + independent `leanchecker` re-check), with a published
-   axiom audit.
-5. **Certificate** — every run emits a certificate with all hashes, counts,
-   and *stated limits*. Evidence is labelled evidence; proof is labelled
-   proof.
+## The five walls
 
-Full design: [DESIGN.md](DESIGN.md).
+1. Spec-only input: a pinned, rights-cleared public specification, ordinary fictional fixtures and expected behavior, not reference implementation source.
+2. Isolated implementation context: document what each implementer received; record provenance honestly. File hashes alone do not prove isolation.
+3. Two independent implementations where practical; discrepancies are specification questions to resolve before claims.
+4. Local differential checks against an independent reference and scoped theorem verification where supported. No live targets, exploit research or deployed-program probing.
+5. Re-verifiable receipts with hashes, scope, tool versions, results and limits. Test evidence is not formal proof. No claim of full correctness.
 
-## Run 001 — sol_keccak256
+## Run 001 — sol_keccak256 (historical)
 
-Two sealed sessions implemented Keccak-256 (Agave `sol_keccak256`
-semantics) in Lean 4.36.0 from the spec sheet alone.
+The original dual Lean 4.36.0 implementation run reports 354/354 matching known and randomized test vectors per implementation. Two known-answer theorems per implementation were kernel-checked and leanchecker rechecked; the certificate records exactly the stated axiom set.
 
-- Differential vs an independent oracle: **354/354 cases match** for both
-  implementations (every input length 0–300, 50 random inputs to 4 KB,
-  all known-answer vectors).
-- Kernel tier: `kat_empty` and `kat_abc` proved by kernel `decide` for
-  **both** implementations; axioms exactly **[propext, Quot.sound]**;
-  `leanchecker` re-check PASS.
-- Certificate with hashes and stated limits:
-  [runs/keccak256-001/CERTIFICATE.md](runs/keccak256-001/CERTIFICATE.md)
+The scope is sampled software-oracle comparison and four concrete known-answer theorems, not full Keccak equivalence, compiled ELF or deployed syscall proof. The sessions were instructed and workspace-separated, not OS-attested; nanoda was not run.
 
-### Re-verify it yourself
+Read the [original certificate](runs/keccak256-001/CERTIFICATE.md) and [spec](runs/keccak256-001/SPEC.md). Preserve these bytes as historical evidence.
 
-```sh
-cd runs/keccak256-001
-sha256sum SPEC.md session-a/KeccakImpl.lean session-b/KeccakImpl.lean
-# compare against CERTIFICATE.md, then:
-cd harness/run-a  # (rebuild: copy session-a/KeccakImpl.lean + Driver.lean here)
-lean -o KeccakImpl.olean KeccakImpl.lean
-LEAN_PATH=. lean --run Driver.lean ../inputs.txt | diff - ../expected.txt
-```
+## Next runs
 
-## Layout
+Start with small original native Crust programs, deterministic ordinary arithmetic or serialization fixtures, portable exact-integer references, and independent repeatability. Apply clean-room discipline to the Crust compiler race and library research where appropriate; honor licenses and avoid copying reference code. See CONTRIBUTING.md.
 
-- `DESIGN.md` — the protocol
-- `site/` — the front end (single self-contained page)
-- `runs/keccak256-001/` — spec, both sealed implementations, harness,
-  corpus, and the certificate
-
-A LeanChain / CLAWD Sovereign component.
-$CLAWD — 8cHzQHUS2s2h8TzCmfqPKYiM4dSt4roa3n7MyRLApump
+This is a research lab, not a security certification service. No signing, transactions, funds, deployments or paid bounty commitments from this repository without separate owner authorization.

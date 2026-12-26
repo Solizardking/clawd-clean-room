@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CLAWD CLEAN ROOM — Cleanliness is a receipt, not a reputation</title>
-<meta name="description" content="A clean-room reimplementation protocol where the guarantee is a re-verifiable certificate, not someone's word. Run 001: sol_keccak256.">
+<title>CRUST CLEAN ROOM — Cleanliness is a receipt, not a reputation</title>
+<meta name="description" content="A clean-room reimplementation protocol with re-verifiable evidence and stated limits. Run 001: sol_keccak256.">
 <style>
   :root{
     --bg:#07070d;
@@ -171,28 +171,25 @@
   <header>
     <div class="mark">🦞</div>
     <div class="eyebrow">Sealed Lab · Verification Protocol</div>
-    <h1>CLAWD <span class="grad">CLEAN ROOM</span></h1>
+    <h1>CRUST <span class="grad">CLEAN ROOM</span></h1>
     <p class="tagline">Cleanliness is a <em>receipt</em>, not a reputation.</p>
     <div class="gradline"></div>
-  </header>
+  <p class="lede">Historical Run 001: 354/354 author-reported comparisons; four concrete KAT theorems only. No full equivalence, independent second kernel, deployment or security audit.</p></header>
 
   <!-- ================= THE IDEA ================= -->
   <section>
     <div class="label">The Idea</div>
     <p class="lede">
-      A clean-room reimplementation protocol where the guarantee is a
-      <strong>re-verifiable certificate</strong>, not someone's word. Two agents implement the same
-      target from a spec sheet alone — never seeing the reference code, never seeing each other —
-      and the run only counts when independent checks say the results agree.
+      A research protocol for original implementations from a pinned spec, independent checks, and re-verifiable receipts. Inspired by @toly’s clean-room work in the Solana Lean ecosystem. Not an official affiliation or audit.
     </p>
 
     <div class="contrast">
       <div class="vs">
-        <div class="who">Toly's Clean Room</div>
-        <p>One implementer. <strong>His word</strong> that nothing was copied. The guarantee is personal, and nothing about the process is independently checkable.</p>
+        <div class="who">Inspiration: @toly</div>
+        <p>Inspired by clean-room work in the Solana Lean ecosystem. Crust extends the discipline with explicitly scoped evidence receipts.</p>
       </div>
       <div class="vs ours">
-        <div class="who">Clawd Clean Room</div>
+        <div class="who">Crust Clean Room</div>
         <p>Two sealed sessions, mutually blind. <strong>A certificate anyone can re-check</strong> — hashes, vector counts, kernel verdicts, all on the record.</p>
       </div>
     </div>
@@ -211,7 +208,7 @@
       <div class="wall">
         <div class="num">WALL 02</div>
         <h3>Sealed Sessions</h3>
-        <p>Each implementer works in a fresh session with the reference repos absent. Every file opened is logged, and the access log is hashed into the certificate — “never saw the source” becomes an auditable claim, not an assertion.</p>
+        <p>Each implementer receives an independent workspace and the approved spec. Record the separation method and limitations; a log hash does not prove isolation.</p>
       </div>
       <div class="wall">
         <div class="num">WALL 03</div>
@@ -221,12 +218,12 @@
       <div class="wall">
         <div class="num">WALL 04</div>
         <h3>Differential + Kernel Verification</h3>
-        <p>Both implementations run against an independent oracle over generated and adversarial vectors. Where the code is Lean, the key theorems are re-checked by an independent kernel, with a strict axiom audit.</p>
+        <p>Compare both implementations against an independent reference on ordinary synthetic fixtures. Label each scoped theorem check and any independent checker separately.</p>
       </div>
       <div class="wall">
         <div class="num">WALL 05</div>
         <h3>Certificate in the Ledger</h3>
-        <p>The run emits a Clean Room Certificate — spec hash, implementation hashes, vector counts, kernel verdicts — recorded in the LeanChain Ledger. Evidence is labelled evidence; only kernel-checked entries are labelled proof.</p>
+        <p>The run emits a Clean Room Certificate — spec hash, implementation hashes, vector counts, kernel verdicts — recorded with the research evidence. Evidence is labelled evidence; only kernel-checked entries are labelled proof.</p>
       </div>
     </div>
   </section>
@@ -238,14 +235,14 @@
     <p class="lede" style="margin-bottom:26px">
       The first target through the room: the Solana <strong>sol_keccak256</strong> syscall model.
       Behavior is public, vectors exist, deployed semantics are Agave's — a small, fully checkable
-      surface to prove the protocol end to end.
+      example to demonstrate the scoped protocol.
     </p>
 
     <div class="cert">
       <div class="cert-head">
         <span class="dot p"></span><span class="dot d"></span><span class="dot g"></span>
         <span>Clean Room Certificate · Run keccak256-001</span>
-        <span class="seal">▣ Sealed</span>
+        <span class="seal">▣ Historical attestation</span>
       </div>
       <div class="cert-body">
 
@@ -280,7 +277,7 @@
 
         <div class="row">
           <div class="k">Provenance</div>
-          <div class="v">Both written from the Spec Sheet alone, in sealed sessions — neither saw any existing Keccak code, and neither saw the other.</div>
+          <div class="v">Original certificate reports instruction and workspace separation; not OS-level confinement.</div>
         </div>
 
         <div class="row">
@@ -310,7 +307,7 @@
     <div class="why">
       <div class="item">
         <h3>Bounty-grade claims</h3>
-        <p>A clean-room reproduction of a suspected bug is evidence the finding is real behavior — not an artifact of reading the source wrong.</p>
+        <p>Original native Crust programs and independently reproducible, ordinary fictional fixtures.</p>
       </div>
       <div class="item">
         <h3>Upstream contributions</h3>
@@ -325,11 +322,11 @@
 
   <!-- ================= FOOTER ================= -->
   <footer>
-    <p class="line">A <strong>LeanChain / CLAWD Sovereign</strong> component — evidence is labelled evidence, proof is labelled proof.</p>
+    <p class="line">A <strong>Crust Research Fellowship</strong> component — evidence is labelled evidence, proof is labelled proof.</p>
     <div class="foot-links">
       <a href="https://github.com/Solizardking/clawd-clean-room/blob/main/DESIGN.md">Design notes</a><a href="https://github.com/Solizardking/clawd-clean-room/blob/main/runs/keccak256-001/SPEC.md">Run 001 spec sheet</a><a href="https://github.com/themusebook/clawd-chain">LeanChain</a>
     </div>
-    <div class="mint"><b>$CLAWD</b>&nbsp; 8cHzQHUS2s2h8TzCmfqPKYiM4dSt4roa3n7MyRLApump</div>
+    <div class="mint"><a href="https://github.com/Solizardking/clawd-clean-room/blob/crust-clean-room/onboarding/CONTRIBUTING.md">Contributor onboarding</a> · <a href="https://bounty.crust.trade">Crust bounties</a></div>
   </footer>
 
 </div>
